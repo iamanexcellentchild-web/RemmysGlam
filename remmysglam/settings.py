@@ -10,6 +10,7 @@ so visitors only ever see the friendly 404/500 pages, never a traceback.
 """
 import os
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
@@ -35,6 +36,28 @@ def env_bool(name, default=False):
 
 def env_list(name, default=""):
     return [item.strip() for item in os.environ.get(name, default).split(",") if item.strip()]
+
+
+def cloudinary_url_problem(url):
+    """What's wrong with a CLOUDINARY_URL value, or None. Never repeats the secret.
+
+    The cloudinary library only notices most of these on the first photo upload,
+    deep inside a deploy; checking here stops the deploy at its first step instead.
+    """
+    if url != url.strip():
+        return "has a space or line break at the start or end"
+    if not url.startswith("cloudinary://"):
+        return "must start with cloudinary:// (paste only the value: no CLOUDINARY_URL= and no quotes)"
+    if "<" in url or ">" in url:
+        return "still contains <placeholders> or angle brackets; put your real API key and secret in their place"
+    parts = urlsplit(url)
+    if not parts.username:
+        return "is missing the API key (the number between cloudinary:// and the colon)"
+    if not parts.password:
+        return "is missing the API secret (between the colon and the @)"
+    if not parts.hostname:
+        return "is missing the cloud name (after the @)"
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -75,6 +98,13 @@ cloudinary_credentials = {
     "API_KEY": env_str("CLOUDINARY_API_KEY"),
     "API_SECRET": env_str("CLOUDINARY_API_SECRET"),
 }
+if env_str("CLOUDINARY_URL"):
+    problem = cloudinary_url_problem(os.environ["CLOUDINARY_URL"])
+    if problem:
+        raise ImproperlyConfigured(
+            f"CLOUDINARY_URL {problem}. It should look like "
+            "cloudinary://API_KEY:API_SECRET@CLOUD_NAME (Cloudinary: Settings > API Keys)."
+        )
 USE_CLOUDINARY = bool(env_str("CLOUDINARY_URL")) or all(cloudinary_credentials.values())
 if USE_CLOUDINARY:
     # Cloudinary stores uploaded photos only; WhiteNoise serves CSS/JS. Keep these AFTER

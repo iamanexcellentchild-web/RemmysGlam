@@ -75,6 +75,32 @@ class DeploySettingsTests(TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("DJANGO_SECRET_KEY is not set", result.stderr)
 
+    def test_bad_cloudinary_url_stops_the_deploy_at_the_first_step(self):
+        """The first Render deploy failed on the first photo upload with 'Must supply api_key'."""
+        result = self.probe(DJANGO_SECRET_KEY="test-only-secret", CLOUDINARY_URL="cloudinary://:Top-Secret_1@mycloud")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("CLOUDINARY_URL is missing the API key", result.stderr)
+        self.assertNotIn("Top-Secret_1", result.stderr)  # logs are visible to anyone on the Render team
+
+
+class CloudinaryUrlCheckTests(TestCase):
+    def test_spots_each_common_pasting_mistake(self):
+        from remmysglam.settings import cloudinary_url_problem
+
+        self.assertIsNone(cloudinary_url_problem("cloudinary://123456:AbC-secret_9@mycloud"))
+        for value, expected in [
+            ("cloudinary://:AbC-secret@mycloud", "missing the API key"),
+            ("cloudinary://mycloud", "missing the API key"),
+            ("cloudinary://123456@mycloud", "missing the API secret"),
+            ("cloudinary://123456:AbC-secret@", "missing the cloud name"),
+            ("CLOUDINARY_URL=cloudinary://123456:AbC-secret@mycloud", "must start with cloudinary://"),
+            ('"cloudinary://123456:AbC-secret@mycloud"', "must start with cloudinary://"),
+            ("cloudinary://<your_api_key>:<your_api_secret>@mycloud", "placeholders"),
+            ("cloudinary://123456:AbC-secret@mycloud ", "space or line break"),
+        ]:
+            with self.subTest(value=value):
+                self.assertIn(expected, cloudinary_url_problem(value))
+
 
 @test_settings
 class SeedStoreTests(TestCase):
