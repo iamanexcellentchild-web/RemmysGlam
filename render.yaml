@@ -1,0 +1,30 @@
+# Render Blueprint. In Render: New + -> Blueprint -> pick this repository.
+# Render asks once for every value marked `sync: false`; nothing secret lives in this file.
+# Reference: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: remmys-glam
+    runtime: python
+    plan: free            # change to "starter" (paid) for an always-on site
+    region: frankfurt     # Render's closest region to Nigeria; create the Neon database in Frankfurt too
+    buildCommand: bash build.sh
+    startCommand: gunicorn remmysglam.wsgi:application
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: WEB_CONCURRENCY      # gunicorn worker processes
+        value: "2"
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true       # Render creates a strong random key
+      - key: DATABASE_URL         # Neon connection string
+        sync: false
+      - key: CLOUDINARY_URL       # Cloudinary "API environment variable"
+        sync: false
+      - key: DJANGO_SUPERUSER_USERNAME
+        sync: false
+      - key: DJANGO_SUPERUSER_EMAIL
+        sync: false
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false

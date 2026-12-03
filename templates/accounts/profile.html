@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load shop_extras %}
+{% block title %}My account · {{ STORE.name }}{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <h1>Hi, {{ user.first_name|default:user.username }}</h1>
+    <p class="lead">Your orders and account details.</p>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="container checkout-grid">
+    <div>
+      <h2 class="h3">My orders</h2>
+      {% for order in orders %}
+      <div class="card order-card">
+        <div class="order-card-head">
+          <div><strong>{{ order.reference }}</strong><p class="muted small">{{ order.created_at|date:"j M Y, g:i a" }}</p></div>
+          <span class="status status-{{ order.status }}">{{ order.get_status_display }}</span>
+        </div>
+        <ul class="order-lines">
+          {% for item in order.items.all %}<li><span>{{ item.quantity }} × {{ item.product_name }} <small class="muted">{{ item.size }}</small></span><span>{{ item.line_total|naira }}</span></li>{% endfor %}
+        </ul>
+        <div class="order-card-foot">
+          <strong>{{ order.total|naira }}</strong>
+          <a class="text-link" href="{% url 'shop:order_success' order.reference %}">View <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+      </div>
+      {% empty %}
+      <div class="empty empty-sm">
+        <i class="fa-solid fa-receipt"></i>
+        <p>You haven’t placed any orders yet.</p>
+        <a class="btn" href="{% url 'shop:product_list' %}">Start shopping</a>
+      </div>
+      {% endfor %}
+    </div>
+
+    <aside>
+      <form method="post" class="card form-card">
+        {% csrf_token %}
+        <h2 class="h3">Account details</h2>
+        <p class="muted small account-username">Username: <strong>{{ user.get_username }}</strong></p>
+        {% include "partials/_form_errors.html" %}
+        {% include "partials/_field.html" with field=form.first_name %}
+        {% include "partials/_field.html" with field=form.last_name %}
+        {% include "partials/_field.html" with field=form.email %}
+        <button type="submit" class="btn btn-block">Save changes</button>
+      </form>
+      <div class="account-actions">
+        <a href="{% url 'accounts:password_change' %}" class="btn btn-ghost btn-block"><i class="fa-solid fa-key"></i> Change password</a>
+        {% if user.is_staff %}<a href="{% url 'dashboard:index' %}" class="btn btn-ghost btn-block"><i class="fa-solid fa-gauge"></i> Store dashboard</a>{% endif %}
+        <form method="post" action="{% url 'accounts:logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-ghost btn-block"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log out</button>
+        </form>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block heading %}{{ title }}{% endblock %}
+{% block actions %}<a href="{% url 'dashboard:product_list' %}" class="btn btn-sm btn-ghost"><i class="fa-solid fa-arrow-left"></i> Back</a>{% endblock %}
+
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="product-form" novalidate>
+  {% csrf_token %}
+  {% if form.errors or ingredient_formset.non_form_errors or variant_formset.non_form_errors %}<div class="form-errors"><i class="fa-solid fa-circle-exclamation"></i> Please fix the highlighted fields below.</div>{% endif %}
+
+  <div class="form-layout">
+    <div class="form-main">
+      <section class="panel">
+        <h2>Basics</h2>
+        <div class="form-grid">
+          {% include "partials/_field.html" with field=form.name wide=True %}
+          {% include "partials/_field.html" with field=form.category %}
+          {% include "partials/_field.html" with field=form.skin_type %}
+          {% include "partials/_field.html" with field=form.size %}
+        </div>
+      </section>
+      <section class="panel">
+        <h2>Pricing</h2>
+        <div class="form-grid">
+          {% include "partials/_field.html" with field=form.price %}
+          {% include "partials/_field.html" with field=form.old_price %}
+        </div>
+      </section>
+      <section class="panel">
+        <h2>Description</h2>
+        {% include "partials/_field.html" with field=form.short_description %}
+        {% include "partials/_field.html" with field=form.description %}
+        {% include "partials/_field.html" with field=form.how_to_use %}
+      </section>
+      <section class="panel">
+        <h2>Ingredients</h2>
+        <p class="help">Add each ingredient as its own entry. You can include a short note for customers.</p>
+        {{ ingredient_formset.management_form }}
+        {% for ingredient in ingredient_formset %}
+          <div class="component-row">
+            {% for hidden in ingredient.hidden_fields %}{{ hidden }}{% endfor %}
+            {% if ingredient.non_field_errors %}<div class="form-errors">{{ ingredient.non_field_errors }}</div>{% endif %}
+            {% include "partials/_field.html" with field=ingredient.name %}
+            {% include "partials/_field.html" with field=ingredient.notes %}
+            {% include "partials/_field.html" with field=ingredient.order %}
+            {% if ingredient.instance.pk %}<label class="field field-check">{{ ingredient.DELETE }} Remove this ingredient</label>{% endif %}
+          </div>
+        {% endfor %}
+        {% if ingredient_formset.non_form_errors %}<div class="form-errors">{{ ingredient_formset.non_form_errors }}</div>{% endif %}
+      </section>
+      <section class="panel">
+        <h2>Purchase options</h2>
+        <p class="help">The product size and price above are the main option. Add sizes or formats here with their own price and stock status.</p>
+        {{ variant_formset.management_form }}
+        {% for variant in variant_formset %}
+          <div class="component-row">
+            {% for hidden in variant.hidden_fields %}{{ hidden }}{% endfor %}
+            {% if variant.non_field_errors %}<div class="form-errors">{{ variant.non_field_errors }}</div>{% endif %}
+            <div class="form-grid">
+              {% include "partials/_field.html" with field=variant.name %}
+              {% include "partials/_field.html" with field=variant.price %}
+              {% include "partials/_field.html" with field=variant.old_price %}
+              {% include "partials/_field.html" with field=variant.order %}
+            </div>
+            {% include "partials/_field.html" with field=variant.in_stock %}
+            {% if variant.instance.pk %}<label class="field field-check">{{ variant.DELETE }} Remove this option</label>{% endif %}
+          </div>
+        {% endfor %}
+        {% if variant_formset.non_form_errors %}<div class="form-errors">{{ variant_formset.non_form_errors }}</div>{% endif %}
+      </section>
+    </div>
+
+    <div class="form-side">
+      <section class="panel">
+        <h2>Photo</h2>
+        <div class="img-preview" id="imagePreview">
+          {% if product and product.image %}<img src="{{ product.image.url }}" alt="Current photo">{% else %}<span><i class="fa-regular fa-image"></i> No photo yet</span>{% endif %}
+        </div>
+        {% with field=form.image %}
+        <div class="field{% if field.errors %} has-error{% endif %}">
+          <label for="{{ field.id_for_label }}">{% if product and product.image %}Replace photo{% else %}Upload photo{% endif %}</label>
+          <input type="file" name="{{ field.html_name }}" id="{{ field.id_for_label }}" accept="{{ field.field.widget.attrs.accept }}" data-preview="imagePreview" data-max-mb="{{ max_photo_mb }}">
+          {% if product and product.image %}
+          <label class="check photo-remove"><input type="checkbox" name="{{ field.html_name }}-clear" id="{{ field.html_name }}-clear_id"><span>Remove current photo</span></label>
+          {% endif %}
+          <small class="help">{{ field.help_text }}</small>
+          {% for error in field.errors %}<small class="error"><i class="fa-solid fa-circle-exclamation"></i> {{ error }}</small>{% endfor %}
+        </div>
+        {% endwith %}
+      </section>
+      <section class="panel">
+        <h2>Visibility</h2>
+        {% include "partials/_field.html" with field=form.in_stock %}
+        {% include "partials/_field.html" with field=form.is_bestseller %}
+        {% include "partials/_field.html" with field=form.is_featured %}
+        {% include "partials/_field.html" with field=form.is_new %}
+      </section>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-block"><i class="fa-solid fa-check"></i> Save product</button>
+        {% if not product %}<button type="submit" name="add_another" value="1" class="btn btn-ghost btn-block">Save &amp; add another</button>{% endif %}
+        {% if product %}<a href="{% url 'dashboard:product_delete' product.pk %}" class="btn btn-danger-ghost btn-block"><i class="fa-regular fa-trash-can"></i> Delete product</a>{% endif %}
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}

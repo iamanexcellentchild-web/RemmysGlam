@@ -1,0 +1,23 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Delete products{% endblock %}
+{% block heading %}Delete products{% endblock %}
+
+{% block content %}
+<div class="panel confirm-panel">
+  <span class="confirm-icon"><i class="fa-regular fa-trash-can"></i></span>
+  <h2>Delete {{ products|length }} product{{ products|length|pluralize }}?</h2>
+  <p class="muted">This can’t be undone. Their photos, ingredients and options are deleted too. Past orders keep their record of them.</p>
+  <ul class="confirm-list">
+    {% for p in products %}<li>{{ p.full_name }} <small class="muted">{{ p.size }} · {{ p.category.name }}</small></li>{% endfor %}
+  </ul>
+  <form method="post" action="{% url 'dashboard:product_bulk' %}" class="confirm-actions">
+    {% csrf_token %}
+    {% for p in products %}<input type="hidden" name="ids" value="{{ p.pk }}">{% endfor %}
+    <input type="hidden" name="action" value="delete">
+    <input type="hidden" name="confirm" value="yes">
+    <input type="hidden" name="next" value="{{ next }}">
+    <a href="{{ next }}" class="btn btn-ghost">Cancel</a>
+    <button type="submit" class="btn btn-danger">Yes, delete {{ products|length }}</button>
+  </form>
+</div>
+{% endblock %}

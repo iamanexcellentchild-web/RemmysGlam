@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block meta_description %}{{ STORE.full_name }} customer account.{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block content %}
+<section class="section auth">
+  <div class="container auth-wrap">
+    <div class="card form-card auth-card">
+      <div class="auth-head">
+        {% include "partials/_logo.html" %}
+        <h1>{% block auth_heading %}{% endblock %}</h1>
+        <p class="muted">{% block auth_lead %}{% endblock %}</p>
+      </div>
+      {% block auth_body %}{% endblock %}
+    </div>
+  </div>
+</section>
+{% endblock %}

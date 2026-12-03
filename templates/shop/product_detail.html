@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% load shop_extras %}
+{% block title %}{{ product.full_name }} · {{ STORE.name }}{% endblock %}
+{% block meta_description %}{{ product.short_description|default:product.description|truncatechars:155 }}{% endblock %}
+{% block admin_actions %}<a href="{% url 'dashboard:product_update' product.pk %}"><i class="fa-solid fa-pen"></i><span>Edit this product</span></a>{% endblock %}
+
+{% block content %}
+<section class="section section-tight">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="{% url 'shop:home' %}">Home</a><span>/</span>
+      <a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a><span>/</span>
+      <span>{{ product.full_name }}</span>
+    </nav>
+
+    <div class="pdp">
+      <div class="pdp-media">
+        {% if product.image %}
+          <img src="{{ product.image.url }}" alt="{{ product.full_name }}">
+        {% else %}
+          <div class="product-placeholder tone-{{ product.label_tone }} pdp-placeholder">
+            <span class="ph-mark">R</span><span class="ph-name">{{ product.name }}</span>{% if product.size %}<span class="ph-size">{{ product.size }}</span>{% endif %}
+          </div>
+        {% endif %}
+        {% if product.on_sale %}<span class="tag tag-sale pdp-tag">Sale</span>{% elif product.is_bestseller %}<span class="tag pdp-tag">Bestseller</span>{% endif %}
+      </div>
+
+      <div class="pdp-info">
+        {% if user.is_staff %}
+        <div class="admin-tools" aria-label="Admin tools for this product">
+          <p class="admin-tools-title"><i class="fa-solid fa-user-shield"></i> Admin: only staff see this</p>
+          <div class="admin-tools-row">
+            <a class="btn btn-sm" href="{% url 'dashboard:product_update' product.pk %}"><i class="fa-solid fa-pen"></i> Edit</a>
+            <form method="post" action="{% url 'dashboard:product_toggle_stock' product.pk %}">
+              {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button type="submit" class="btn btn-sm btn-ghost">{% if product.in_stock %}<i class="fa-solid fa-ban"></i> Mark sold out{% else %}<i class="fa-solid fa-check"></i> Mark in stock{% endif %}</button>
+            </form>
+            {% if product.image %}
+            <form method="post" action="{% url 'dashboard:product_remove_photo' product.pk %}" data-confirm="Remove this product’s photo? The file is deleted.">
+              {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button type="submit" class="btn btn-sm btn-ghost"><i class="fa-regular fa-image"></i> Remove photo</button>
+            </form>
+            {% else %}
+            <a class="btn btn-sm btn-ghost" href="{% url 'dashboard:product_update' product.pk %}#imagePreview"><i class="fa-regular fa-image"></i> Add photo</a>
+            {% endif %}
+            <a class="btn btn-sm btn-danger-ghost" href="{% url 'dashboard:product_delete' product.pk %}"><i class="fa-regular fa-trash-can"></i> Delete</a>
+          </div>
+        </div>
+        {% endif %}
+        <p class="eyebrow">{{ product.category.name }}</p>
+        <h1>{{ product.name }}</h1>
+        <div class="pdp-meta">
+          {% if product.skin_type != "all" %}<span class="skin-pill tone-{{ product.label_tone }}">{{ product.get_skin_type_display }}</span>{% else %}<span class="skin-pill tone-neutral">All skin types</span>{% endif %}
+          {% if product.size %}<span class="meta-size">{{ product.size }}</span>{% endif %}
+          {% if purchase_variants %}{% if has_buyable_option %}<span class="stock in"><i class="fa-solid fa-circle"></i> Options available</span>{% else %}<span class="stock out"><i class="fa-solid fa-circle"></i> Sold out</span>{% endif %}{% elif product.in_stock %}<span class="stock in"><i class="fa-solid fa-circle"></i> In stock</span>{% else %}<span class="stock out"><i class="fa-solid fa-circle"></i> Sold out</span>{% endif %}
+        </div>
+
+        <p class="pdp-price">
+          {% if purchase_variants and starting_price %}
+            <span class="price-request">Options from</span>{{ starting_price|naira }}
+          {% elif product.has_price %}
+            {% if product.on_sale %}<s>{{ product.old_price|naira }}</s>{% endif %}{{ product.price|naira }}
+          {% else %}
+            <span class="price-request">Price on request</span>
+          {% endif %}
+        </p>
+
+        {% if product.short_description %}<p class="lead">{{ product.short_description }}</p>{% endif %}
+
+        {% if variants %}
+        <div class="variants">
+          <p class="variants-label">Also available for</p>
+          <div class="chip-row">
+            <span class="chip is-active">{% if product.skin_type == 'all' %}{{ product.size|default:'This one' }}{% else %}{{ product.get_skin_type_display }}{% endif %}</span>
+            {% for v in variants %}
+              <a class="chip" href="{{ v.get_absolute_url }}">{% if v.skin_type == 'all' or v.skin_type == product.skin_type %}{{ v.size }}{% else %}{{ v.get_skin_type_display }}{% endif %}</a>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        {% if has_buyable_option %}
+        <form class="buy-box" method="post" action="{% url 'shop:cart_add' product.id %}">
+          {% csrf_token %}
+          {% if purchase_variants %}
+          <label class="field">
+            <span>Choose an option</span>
+            <select name="variant_id" required>
+              <option value="" {% if not default_variant_id %}selected{% endif %} {% if not product.can_buy %}disabled{% endif %}>
+                {{ product.size|default:"Standard" }}{% if product.has_price %} · {{ product.price|naira }}{% else %} · Price on request{% endif %}{% if not product.in_stock %} · Sold out{% endif %}
+              </option>
+              {% for option in purchase_variants %}
+              <option value="{{ option.pk }}" {% if default_variant_id == option.pk|stringformat:"s" %}selected{% endif %} {% if not option.can_buy %}disabled{% endif %}>
+                {{ option.name }}{% if option.has_price %} · {{ option.price|naira }}{% else %} · Price on request{% endif %}{% if not option.in_stock %} · Sold out{% endif %}
+              </option>
+              {% endfor %}
+            </select>
+          </label>
+          {% endif %}
+          <div class="qty" data-qty>
+            <button type="button" aria-label="Decrease quantity" data-step="-1"><i class="fa-solid fa-minus"></i></button>
+            <input type="number" name="quantity" value="1" min="1" max="50" aria-label="Quantity">
+            <button type="button" aria-label="Increase quantity" data-step="1"><i class="fa-solid fa-plus"></i></button>
+          </div>
+          <button type="submit" class="btn btn-lg btn-block"><i class="fa-solid fa-bag-shopping"></i> Add to bag</button>
+        </form>
+        <a class="btn btn-wa btn-block" href="{% whatsapp_url product.enquiry_text %}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Order on WhatsApp</a>
+        {% else %}
+        <a class="btn btn-wa btn-lg btn-block" href="{% whatsapp_url product.enquiry_text %}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> {% if product.has_price %}Ask when it’s back{% else %}Ask for price on WhatsApp{% endif %}</a>
+        {% endif %}
+
+        <div class="accordion">
+          {% if product.description %}<details open><summary>Description</summary><div>{{ product.description|linebreaks }}</div></details>{% endif %}
+          {% if product.how_to_use %}<details><summary>How to use</summary><div>{{ product.how_to_use|linebreaks }}</div></details>{% endif %}
+          {% if product.ingredients.all %}<details><summary>Ingredients</summary><div>{% for ingredient in product.ingredients.all %}<p><strong>{{ ingredient.name }}</strong>{% if ingredient.notes %}<br>{{ ingredient.notes|linebreaksbr }}{% endif %}</p>{% endfor %}</div></details>{% endif %}
+          <details><summary>Delivery &amp; ordering</summary><div><p>Place your order here or on WhatsApp. We’ll confirm availability, delivery fee and payment details with you directly.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if related %}
+<section class="section section-tint">
+  <div class="container">
+    <div class="section-head section-head-row">
+      <div><p class="eyebrow">Complete your routine</p><h2>You may also like</h2></div>
+    </div>
+    <div class="product-grid">
+      {% for product in related %}{% include "partials/_product_card.html" %}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

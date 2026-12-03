@@ -1,0 +1,103 @@
+{% extends "dashboard/base.html" %}
+{% load shop_extras %}
+{% block title %}{{ target.get_username }}{% endblock %}
+{% block heading %}{{ target.get_full_name|default:target.get_username }}{% endblock %}
+{% block actions %}<a href="{% url 'dashboard:user_list' %}" class="btn btn-sm btn-ghost"><i class="fa-solid fa-arrow-left"></i> All accounts</a>{% endblock %}
+
+{% block content %}
+{% if reset_link %}
+<section class="panel reset-panel" role="status">
+  <h2><i class="fa-solid fa-link"></i> Password reset link for {{ target.get_username }}</h2>
+  <p class="muted small">Send this to the customer. It lets them choose a new password, works once, and expires in {{ reset_days }} days. Don’t share it with anyone else.</p>
+  <div class="copy-row">
+    <input type="text" value="{{ reset_link }}" readonly id="resetLink" aria-label="Reset link" onfocus="this.select()">
+    <button type="button" class="btn btn-sm" data-copy="resetLink"><i class="fa-regular fa-copy"></i> Copy</button>
+  </div>
+  <a class="btn btn-sm btn-wa" href="{{ reset_whatsapp_url }}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Send on WhatsApp{% if not customer_phone %} (choose chat){% endif %}</a>
+</section>
+{% endif %}
+
+<div class="dash-cols">
+  <section class="panel">
+    <div class="panel-head"><h2>Orders <span class="muted small">({{ order_count }})</span></h2>{% if spent %}<span class="muted small">{{ spent|naira }} excluding cancelled</span>{% endif %}</div>
+    {% if orders %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Order</th><th>Items</th><th>Total</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for o in orders %}
+          <tr>
+            <td><a href="{% url 'dashboard:order_detail' o.pk %}"><strong>{{ o.reference }}</strong></a><br><small class="muted">{{ o.created_at|date:"j M Y, g:i a" }}</small></td>
+            <td>{{ o.n_items|default:0 }}</td>
+            <td>{{ o.total|naira }}</td>
+            <td><span class="status status-{{ o.status }}">{{ o.get_status_display }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if order_count > orders|length %}<p class="muted small panel-empty">Showing the latest {{ orders|length }}. <a class="text-link" href="{% url 'dashboard:order_list' %}?q={{ target.get_full_name|urlencode }}">Search all orders</a></p>{% endif %}
+    {% else %}
+    <p class="muted panel-empty">No orders on this account yet.</p>
+    {% endif %}
+  </section>
+
+  <div>
+    <section class="panel">
+      <h2>Account</h2>
+      <dl class="detail-list">
+        <div><dt>Username</dt><dd>{{ target.get_username }}</dd></div>
+        <div><dt>Name</dt><dd>{{ target.get_full_name|default:"—" }}</dd></div>
+        <div><dt>Email</dt><dd>{% if target.email %}<a href="mailto:{{ target.email }}">{{ target.email }}</a>{% else %}—{% endif %}</dd></div>
+        <div><dt>Access</dt><dd>
+          {% if target.is_superuser %}<span class="status status-confirmed">Owner</span>{% elif target.is_staff %}<span class="status status-shipped">Staff</span>{% else %}<span class="status status-delivered">Customer</span>{% endif %}
+          {% if not target.is_active %}<span class="status status-cancelled">Login disabled</span>{% endif %}
+        </dd></div>
+        <div><dt>Joined</dt><dd>{{ target.date_joined|date:"j M Y" }}</dd></div>
+        <div><dt>Last login</dt><dd>{{ target.last_login|date:"j M Y, g:i a"|default:"Never" }}</dd></div>
+      </dl>
+    </section>
+
+    <section class="panel">
+      <h2>Manage</h2>
+      {% if can_manage %}
+      <div class="manage-actions">
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="reset_link">
+          <button type="submit" class="btn btn-ghost btn-block"><i class="fa-solid fa-key"></i> Create password reset link</button>
+        </form>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="toggle_active">
+          {% if target.is_active %}
+          <button type="submit" class="btn btn-ghost btn-block"><i class="fa-solid fa-user-lock"></i> Disable login</button>
+          {% else %}
+          <button type="submit" class="btn btn-block"><i class="fa-solid fa-user-check"></i> Enable login</button>
+          {% endif %}
+        </form>
+        {% if can_toggle_staff %}
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="toggle_staff">
+          {% if target.is_staff %}
+          <button type="submit" class="btn btn-ghost btn-block"><i class="fa-solid fa-user-minus"></i> Remove dashboard access</button>
+          {% else %}
+          <button type="submit" class="btn btn-ghost btn-block"><i class="fa-solid fa-user-shield"></i> Give dashboard access</button>
+          {% endif %}
+        </form>
+        {% endif %}
+        <a href="{% url 'dashboard:user_delete' target.pk %}" class="btn btn-danger-ghost btn-block"><i class="fa-regular fa-trash-can"></i> Delete account</a>
+      </div>
+      {% if not target.is_active %}<p class="muted small manage-note">A disabled account can’t log in until you enable it again.</p>{% endif %}
+      {% elif target.pk == user.pk %}
+      <p class="muted small">This is your own account. Change your details on <a class="text-link" href="{% url 'accounts:profile' %}">My account</a>.</p>
+      {% elif target.is_superuser %}
+      <p class="muted small">Owner accounts can only be changed in the advanced admin.</p>
+      {% else %}
+      <p class="muted small">Only the store owner can change staff accounts.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

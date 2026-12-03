@@ -1,0 +1,56 @@
+{% extends "dashboard/base.html" %}
+{% load shop_extras %}
+{% block title %}Order {{ order.reference }}{% endblock %}
+{% block heading %}Order {{ order.reference }}{% endblock %}
+{% block actions %}
+  <a href="{% url 'dashboard:order_list' %}" class="btn btn-sm btn-ghost"><i class="fa-solid fa-arrow-left"></i> Orders</a>
+  <a href="{% url 'dashboard:order_delete' order.pk %}" class="btn btn-sm btn-danger-ghost"><i class="fa-regular fa-trash-can"></i> Delete</a>
+{% endblock %}
+
+{% block content %}
+<div class="dash-cols">
+  <section class="panel">
+    <div class="panel-head"><h2>Items</h2><span class="status status-{{ order.status }}">{{ order.get_status_display }}</span></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Product</th><th>Price</th><th>Qty</th><th class="ta-r">Total</th></tr></thead>
+        <tbody>
+          {% for item in order.items.all %}
+          <tr>
+            <td>{% if item.product %}<a href="{% url 'dashboard:product_update' item.product.pk %}">{{ item.product_name }}</a>{% else %}{{ item.product_name }}{% endif %}<br><small class="muted">{{ item.size }}</small></td>
+            <td>{{ item.price|naira }}</td>
+            <td>{{ item.quantity }}</td>
+            <td class="ta-r">{{ item.line_total|naira }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot><tr><th colspan="3">Total (before delivery)</th><th class="ta-r">{{ order.total|naira }}</th></tr></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <div>
+    <section class="panel">
+      <h2>Update status</h2>
+      <form method="post" class="status-form">
+        {% csrf_token %}
+        {{ form.status }}
+        <button type="submit" class="btn btn-sm">Save</button>
+      </form>
+    </section>
+    <section class="panel">
+      <h2>Customer</h2>
+      <dl class="detail-list">
+        <div><dt>Name</dt><dd>{{ order.full_name }}</dd></div>
+        <div><dt>Phone</dt><dd><a href="tel:{{ order.phone }}">{{ order.phone }}</a></dd></div>
+        {% if order.email %}<div><dt>Email</dt><dd><a href="mailto:{{ order.email }}">{{ order.email }}</a></dd></div>{% endif %}
+        <div><dt>Address</dt><dd>{{ order.address|linebreaksbr }}<br>{{ order.city }}, {{ order.get_state_display }}</dd></div>
+        {% if order.note %}<div><dt>Note</dt><dd>{{ order.note|linebreaksbr }}</dd></div>{% endif %}
+        <div><dt>Account</dt><dd>{% if order.user %}<a href="{% url 'dashboard:user_detail' order.user.pk %}">{{ order.user.username }}</a>{% else %}Guest{% endif %}</dd></div>
+        <div><dt>Placed</dt><dd>{{ order.created_at|date:"j M Y, g:i a" }}</dd></div>
+      </dl>
+      <a class="btn btn-wa btn-block" href="https://wa.me/{{ customer_wa }}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Message customer</a>
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% load shop_extras %}
+{% block body_class %}page-home{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="dot"></span> Face &amp; body care</p>
+      <h1>Skincare made for <em>your</em> skin type.</h1>
+      <p class="lead">Serums, moisturizers, toners and cleansers formulated separately for oily, dry, combination and normal skin — plus body care that leaves you glowing.</p>
+      <div class="hero-actions">
+        <a href="{% url 'shop:product_list' %}" class="btn btn-lg">Shop the collection <i class="fa-solid fa-arrow-right"></i></a>
+        <a href="#skin-type" class="btn btn-lg btn-ghost">Find my skin type</a>
+      </div>
+      <p class="reg-badge"><i class="fa-solid fa-shield-halved"></i> Registered business · Reg. No. {{ STORE.reg_no }}</p>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="hero-blob"></div>
+      {% for p in hero_products %}
+        <img class="hero-img hero-img-{{ forloop.counter }}" src="{{ p.image.url }}" alt="">
+      {% empty %}
+        <div class="hero-mark">{% include "partials/_logo.html" %}</div>
+      {% endfor %}
+      <div class="hero-chip"><i class="fa-solid fa-leaf"></i> 4 skin types · 1 routine</div>
+    </div>
+  </div>
+</section>
+
+<section class="trust">
+  <div class="container trust-grid">
+    <div><i class="fa-solid fa-droplet"></i><span><strong>Made per skin type</strong>Oily, dry, combination &amp; normal</span></div>
+    <div><i class="fa-brands fa-whatsapp"></i><span><strong>Easy ordering</strong>Online or on WhatsApp</span></div>
+    <div><i class="fa-solid fa-spa"></i><span><strong>Face &amp; body</strong>One routine, head to toe</span></div>
+    <div><i class="fa-solid fa-shield-halved"></i><span><strong>Registered</strong>Reg. No. {{ STORE.reg_no }}</span></div>
+  </div>
+</section>
+
+<section class="section" id="skin-type">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Shop by skin type</p>
+      <h2>Which one sounds like you?</h2>
+    </div>
+    <div class="skin-grid">
+      {% for s in skin_types %}
+      <a class="skin-card tone-{{ s.tone }}" href="{% url 'shop:product_list' %}?skin={{ s.key }}">
+        <span class="skin-swatch"></span>
+        <h3>{{ s.title }}</h3>
+        <p>{{ s.text }}</p>
+        <span class="skin-link">Shop {{ s.title|lower }} <i class="fa-solid fa-arrow-right"></i></span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if bestsellers %}
+<section class="section section-tint">
+  <div class="container">
+    <div class="section-head section-head-row">
+      <div>
+        <p class="eyebrow">Customer favourites</p>
+        <h2>Bestsellers</h2>
+      </div>
+      <a href="{% url 'shop:product_list' %}" class="text-link">View all <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+    <div class="product-grid">
+      {% for product in bestsellers %}{% include "partials/_product_card.html" %}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section routine">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Your daily routine</p>
+      <h2>Four steps to happier skin</h2>
+    </div>
+    <ol class="routine-steps">
+      <li><a href="{% url 'shop:product_list' %}?category=face-washes"><span class="step-n">01</span><i class="fa-solid fa-pump-soap"></i><strong>Cleanse</strong><small>Face wash</small></a></li>
+      <li><a href="{% url 'shop:product_list' %}?category=toners"><span class="step-n">02</span><i class="fa-solid fa-spray-can-sparkles"></i><strong>Tone</strong><small>Mist toner</small></a></li>
+      <li><a href="{% url 'shop:product_list' %}?category=face-serums"><span class="step-n">03</span><i class="fa-solid fa-eye-dropper"></i><strong>Treat</strong><small>Serum</small></a></li>
+      <li><a href="{% url 'shop:product_list' %}?category=moisturizers"><span class="step-n">04</span><i class="fa-solid fa-pump-medical"></i><strong>Moisturize</strong><small>Face moisturizer</small></a></li>
+    </ol>
+  </div>
+</section>
+
+{% if body_feature %}
+<section class="section">
+  <div class="container feature">
+    <div class="feature-img"><img src="{{ body_feature.image.url }}" alt="{{ body_feature.full_name }}" loading="lazy"></div>
+    <div class="feature-copy">
+      <p class="eyebrow">Body care</p>
+      <h2>{{ body_feature.name }}</h2>
+      <p>{{ body_feature.description|default:body_feature.short_description }}</p>
+      <p class="feature-price">{% if body_feature.has_price %}{{ body_feature.price|naira }} <small>· {{ body_feature.size }}</small>{% endif %}</p>
+      <div class="hero-actions">
+        <a href="{{ body_feature.get_absolute_url }}" class="btn">View product</a>
+        <a href="{% url 'shop:product_list' %}?category=soaps" class="btn btn-ghost">All body care</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if categories %}
+<section class="section section-tint">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Browse</p>
+      <h2>Shop by category</h2>
+    </div>
+    <div class="cat-grid">
+      {% for cat in categories %}
+      <a href="{{ cat.get_absolute_url }}" class="cat-card">
+        <span class="cat-icon"><i class="fa-solid {{ cat.icon|default:'fa-leaf' }}"></i></span>
+        <strong>{{ cat.name }}</strong>
+        <small>{{ cat.product_count }} product{{ cat.product_count|pluralize }}</small>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if new_arrivals %}
+<section class="section">
+  <div class="container">
+    <div class="section-head section-head-row">
+      <div><p class="eyebrow">Fresh on the shelf</p><h2>New in</h2></div>
+      <a href="{% url 'shop:product_list' %}?sort=newest" class="text-link">See more <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+    <div class="product-grid">
+      {% for product in new_arrivals %}{% include "partials/_product_card.html" %}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="cta">
+  <div class="container cta-inner">
+    <div>
+      <h2>Not sure what your skin needs?</h2>
+      <p>Send us a message — we’ll help you pick the right products for your skin type.</p>
+    </div>
+    <a class="btn btn-light btn-lg" href="{% whatsapp_url "Hello Remmy's Glam! Can you help me choose products for my skin?" %}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Ask on WhatsApp</a>
+  </div>
+</section>
+{% endblock %}

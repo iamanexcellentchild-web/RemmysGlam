@@ -1,0 +1,17 @@
+# Python / virtualenvs
+venv/
+.venv/
+env/
+__pycache__/
+*.pyc
+
+# Local data (never commit)
+db.sqlite3
+db.sqlite3-journal
+media/
+staticfiles/
+
+# Secrets: commit .env.example, never .env
+.env
+.env.*
+!.env.example

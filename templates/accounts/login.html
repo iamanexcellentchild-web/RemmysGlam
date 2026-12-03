@@ -1,0 +1,17 @@
+{% extends "accounts/auth_base.html" %}
+{% block title %}Log in · {{ STORE.name }}{% endblock %}
+{% block auth_heading %}Welcome back{% endblock %}
+{% block auth_lead %}Log in to check out faster and see your orders.{% endblock %}
+
+{% block auth_body %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "partials/_form_errors.html" %}
+  {% include "partials/_field.html" with field=form.username %}
+  {% include "partials/_field.html" with field=form.password %}
+  <p class="auth-forgot"><a href="{% url 'accounts:password_reset' %}">Forgot your password?</a></p>
+  <input type="hidden" name="next" value="{{ next }}">
+  <button type="submit" class="btn btn-lg btn-block">Log in</button>
+</form>
+<p class="auth-switch">New here? <a href="{% url 'accounts:signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a></p>
+{% endblock %}

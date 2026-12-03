@@ -1,0 +1,12 @@
+{% with itype=field.field.widget.input_type %}
+<div class="field{% if field.errors %} has-error{% endif %}{% if itype == 'checkbox' %} field-check{% endif %}{% if wide %} field-wide{% endif %}">
+  {% if itype == 'checkbox' %}
+    <label class="check">{{ field }}<span>{{ field.label }}</span></label>
+  {% else %}
+    <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="req" aria-hidden="true">*</span>{% endif %}</label>
+    {{ field }}
+  {% endif %}
+  {% if field.help_text %}<small class="help">{{ field.help_text|safe }}</small>{% endif %}
+  {% for error in field.errors %}<small class="error"><i class="fa-solid fa-circle-exclamation"></i> {{ error }}</small>{% endfor %}
+</div>
+{% endwith %}

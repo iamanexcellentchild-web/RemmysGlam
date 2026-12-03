@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Our story · {{ STORE.name }}{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-lg">
+  <div class="container narrow center">
+    <p class="eyebrow">Our story</p>
+    <h1>Glow starts with knowing your skin.</h1>
+    <p class="lead">Remmy’s Glam Cosmetics makes face and body care around one simple idea: oily, dry, combination and normal skin each need something different.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container about-grid">
+    <div class="about-copy">
+      <h2>Why skin-type skincare?</h2>
+      <p>Most products try to suit everyone. We do it differently — our serums, moisturizers, toners and face washes each come in a version for your skin type, so your whole routine works together instead of against you.</p>
+      <p>Alongside face care we make body butters, scrubs, washes and whipped soaps for soft, glowing skin from head to toe.</p>
+      <p class="reg-badge"><i class="fa-solid fa-shield-halved"></i> Registered business · Reg. No. {{ STORE.reg_no }}</p>
+    </div>
+    <div class="value-list">
+      <div class="value"><i class="fa-solid fa-droplet"></i><div><h3>Matched to you</h3><p>Choose your skin type and build a routine that fits.</p></div></div>
+      <div class="value"><i class="fa-solid fa-hand-holding-heart"></i><div><h3>Personal help</h3><p>Not sure where to start? Message us and we’ll guide you.</p></div></div>
+      <div class="value"><i class="fa-solid fa-spa"></i><div><h3>Face to body</h3><p>From acne serums to whipped body soap — everything in one place.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tint">
+  <div class="container">
+    <div class="section-head"><p class="eyebrow">Know your type</p><h2>A quick guide</h2></div>
+    <div class="skin-grid">
+      {% for s in skin_types %}
+      <a class="skin-card tone-{{ s.tone }}" href="{% url 'shop:product_list' %}?skin={{ s.key }}">
+        <span class="skin-swatch"></span><h3>{{ s.title }}</h3><p>{{ s.text }}</p>
+        <span class="skin-link">Shop now <i class="fa-solid fa-arrow-right"></i></span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

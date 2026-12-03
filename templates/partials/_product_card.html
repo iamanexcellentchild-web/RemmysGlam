@@ -1,0 +1,49 @@
+{% load shop_extras %}
+<article class="product-card">
+  {% if user.is_staff %}<a class="card-admin-edit" href="{% url 'dashboard:product_update' product.pk %}" aria-label="Edit {{ product.full_name }}" title="Edit (staff only)"><i class="fa-solid fa-pen"></i></a>{% endif %}
+  <a href="{{ product.get_absolute_url }}" class="product-media" tabindex="-1" aria-hidden="true">
+    {% if product.image %}
+      <img src="{{ product.image.url }}" alt="" loading="lazy">
+    {% else %}
+      <span class="product-placeholder tone-{{ product.label_tone }}">
+        <span class="ph-mark">R</span>
+        <span class="ph-name">{{ product.name }}</span>
+        {% if product.size %}<span class="ph-size">{{ product.size }}</span>{% endif %}
+      </span>
+    {% endif %}
+    <span class="tags">
+      {% if not product.in_stock %}<span class="tag tag-out">Sold out</span>
+      {% elif product.on_sale %}<span class="tag tag-sale">Sale</span>
+      {% elif product.is_bestseller %}<span class="tag">Bestseller</span>
+      {% elif product.is_new %}<span class="tag tag-new">New</span>{% endif %}
+    </span>
+  </a>
+  <div class="product-body">
+    {% if product.skin_type != "all" %}
+      <span class="skin-pill tone-{{ product.label_tone }}">{{ product.get_skin_type_display }}</span>
+    {% else %}
+      <span class="skin-pill tone-neutral">{{ product.category.name }}</span>
+    {% endif %}
+    <h3 class="product-name"><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+    {% if product.size %}<p class="product-size">{{ product.size }}</p>{% endif %}
+    <div class="product-foot">
+      <p class="price">
+        {% if product.has_price %}
+          {% if product.on_sale %}<s>{{ product.old_price|naira }}</s>{% endif %}
+          <span>{{ product.price|naira }}</span>
+        {% else %}
+          <span class="price-request">Price on request</span>
+        {% endif %}
+      </p>
+      {% if product.can_buy %}
+        <form method="post" action="{% url 'shop:cart_add' product.id %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button class="add-btn" type="submit" aria-label="Add {{ product.full_name }} to bag" title="Add to bag"><i class="fa-solid fa-bag-shopping"></i></button>
+        </form>
+      {% else %}
+        <a class="add-btn add-btn-wa" href="{% whatsapp_url product.enquiry_text %}" target="_blank" rel="noopener" aria-label="Ask about {{ product.full_name }} on WhatsApp" title="Ask on WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+      {% endif %}
+    </div>
+  </div>
+</article>

@@ -1,0 +1,55 @@
+{% comment %}
+  Self-contained layout for 400 / 500 / CSRF pages.
+  Django renders these WITHOUT the request, so there is no `user`, no `STORE`,
+  no context processors, and the database may be the thing that just failed.
+  Keep this file free of database lookups, {% static %} and {% url %}: if any of
+  those failed here, the visitor would get a bare "Server Error" line instead.
+  (The whatsapp_url tag is fine: it only reads settings.)
+{% endcomment %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{% block title %}Something went wrong{% endblock %} · Remmy's Glam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Outfit:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root { --green-700: #1d5a32; --green-800: #154a29; --green-50: #f1f8f2; --cream: #faf8f3; --ink: #16221a; --muted: #6b786f; --line: #e4e6df; }
+    * { box-sizing: border-box; margin: 0; }
+    body { min-height: 100vh; display: flex; flex-direction: column; background: var(--cream); color: var(--ink);
+           font: 400 1rem/1.6 "Outfit", "Segoe UI", system-ui, -apple-system, sans-serif; }
+    header { padding: 20px 16px; border-bottom: 1px solid var(--line); background: #fff; }
+    header a { display: inline-flex; color: var(--green-700); text-decoration: none; }
+    .logo { display: inline-flex; align-items: center; gap: 10px; }
+    .logo-mark { width: 40px; height: 40px; }
+    .logo-text { display: flex; flex-direction: column; line-height: 1.05; }
+    .logo-text strong { font: 600 1.35rem "Cormorant Garamond", Georgia, serif; color: var(--ink); }
+    .logo-text small { font-size: .68rem; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+    main { flex: 1; display: grid; place-items: center; padding: 48px 16px; }
+    .box { max-width: 460px; text-align: center; }
+    .code { display: inline-grid; place-items: center; width: 80px; height: 80px; border-radius: 50%; margin-bottom: 18px;
+            background: var(--green-50); color: var(--green-700); font: 600 1.6rem "Cormorant Garamond", Georgia, serif; }
+    h1 { font: 600 2rem/1.15 "Cormorant Garamond", Georgia, serif; margin-bottom: 8px; }
+    p { color: var(--muted); margin-bottom: 24px; }
+    .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .btn { display: inline-block; padding: 12px 22px; border-radius: 999px; font-weight: 500; text-decoration: none;
+           background: var(--green-700); color: #fff; border: 1px solid var(--green-700); cursor: pointer; font: inherit; }
+    .btn:hover { background: var(--green-800); }
+    .btn-ghost { background: transparent; color: var(--green-700); }
+    .btn-ghost:hover { background: var(--green-50); }
+  </style>
+</head>
+<body>
+  <header><a href="/" aria-label="Remmy's Glam home">{% include "partials/_logo.html" %}</a></header>
+  <main>
+    <div class="box">
+      <div class="code" aria-hidden="true">{% block code %}!{% endblock %}</div>
+      <h1>{% block heading %}Something went wrong{% endblock %}</h1>
+      <p>{% block message %}Please try again in a moment.{% endblock %}</p>
+      <div class="actions">{% block actions %}<a class="btn" href="/">Back to the shop</a>{% endblock %}</div>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{% extends "errors/standalone.html" %}
+{% load shop_extras %}{# whatsapp_url only reads settings: safe without a request or database #}
+{% block title %}Something went wrong{% endblock %}
+{% block code %}500{% endblock %}
+{% block heading %}Sorry, something went wrong on our side{% endblock %}
+{% block message %}It’s not you, it’s us. Please try again in a moment, or message us on WhatsApp if it keeps happening.{% endblock %}
+{% block actions %}
+  <a class="btn" href="/">Back to the shop</a>
+  <a class="btn btn-ghost" href="">Try again</a>
+  <a class="btn btn-ghost" href="{% whatsapp_url "Hello Remmy's Glam, your website showed me an error page." %}" target="_blank" rel="noopener">WhatsApp us</a>
+{% endblock %}

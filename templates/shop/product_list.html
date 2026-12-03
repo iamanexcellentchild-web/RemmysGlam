@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{% if active_category %}{{ active_category.name }}{% elif active_skin_label %}{{ active_skin_label }}{% else %}Shop{% endif %} · {{ STORE.name }}{% endblock %}
+{% block admin_actions %}{% if active_category %}
+  <a href="{% url 'dashboard:product_create' %}?category={{ active_category.pk }}"><i class="fa-solid fa-plus"></i><span>Add product to {{ active_category.name }}</span></a>
+  <a href="{% url 'dashboard:category_update' active_category.pk %}"><i class="fa-solid fa-pen"></i><span>Edit category</span></a>
+{% endif %}{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{% url 'shop:home' %}">Home</a><span>/</span>{% if active_category %}<a href="{% url 'shop:product_list' %}">Shop</a><span>/</span><span>{{ active_category.name }}</span>{% else %}<span>Shop</span>{% endif %}</nav>
+    <h1>{% if q %}Results for “{{ q }}”{% elif active_category %}{{ active_category.name }}{% elif active_skin_label %}For {{ active_skin_label|lower }}{% else %}All products{% endif %}</h1>
+    {% if active_category.description %}<p class="lead">{{ active_category.description }}</p>{% endif %}
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="container">
+    <form class="filters" method="get" data-autosubmit>
+      {% if active_category %}<input type="hidden" name="category" value="{{ active_category.slug }}">{% endif %}
+      {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+      <div class="chip-row" role="group" aria-label="Filter by skin type">
+        <a class="chip {% if not skin %}is-active{% endif %}" href="?{% if active_category %}category={{ active_category.slug }}&{% endif %}{% if q %}q={{ q|urlencode }}&{% endif %}sort={{ sort }}">All skin types</a>
+        {% for key, label in skin_types %}
+          <a class="chip {% if skin == key %}is-active{% endif %}" href="?{% if active_category %}category={{ active_category.slug }}&{% endif %}{% if q %}q={{ q|urlencode }}&{% endif %}skin={{ key }}&sort={{ sort }}">{{ label }}</a>
+        {% endfor %}
+      </div>
+      <div class="filter-right">
+        <p class="result-count">{{ page_obj.paginator.count }} product{{ page_obj.paginator.count|pluralize }}</p>
+        {% if skin %}<input type="hidden" name="skin" value="{{ skin }}">{% endif %}
+        <label class="select-wrap">
+          <span class="visually-hidden">Sort by</span>
+          <select name="sort" aria-label="Sort products">
+            {% for key, label in sort_options %}<option value="{{ key }}" {% if sort == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </label>
+        <noscript><button class="btn btn-sm" type="submit">Apply</button></noscript>
+      </div>
+    </form>
+
+    {% if products %}
+      <div class="product-grid">
+        {% for product in products %}{% include "partials/_product_card.html" %}{% endfor %}
+      </div>
+
+      {% if page_obj.has_other_pages %}
+      <nav class="pagination" aria-label="Pages">
+        {% if page_obj.has_previous %}<a href="{% querystring page=page_obj.previous_page_number %}" aria-label="Previous page"><i class="fa-solid fa-chevron-left"></i></a>{% endif %}
+        {% for n in page_obj.paginator.page_range %}
+          {% if n == page_obj.number %}<span class="is-active" aria-current="page">{{ n }}</span>
+          {% else %}<a href="{% querystring page=n %}">{{ n }}</a>{% endif %}
+        {% endfor %}
+        {% if page_obj.has_next %}<a href="{% querystring page=page_obj.next_page_number %}" aria-label="Next page"><i class="fa-solid fa-chevron-right"></i></a>{% endif %}
+      </nav>
+      {% endif %}
+    {% else %}
+      <div class="empty">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <h2>Nothing matched</h2>
+        <p>Try another search or browse all our products.</p>
+        <a class="btn" href="{% url 'shop:product_list' %}">See all products</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load shop_extras %}
+{% block title %}Your bag · {{ STORE.name }}{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <h1>Your bag</h1>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="container">
+    {% if items %}
+    <div class="checkout-grid">
+      <div class="bag-list">
+        {% for item in items %}
+        {% with product=item.product %}
+        <div class="bag-item">
+          <a href="{{ product.get_absolute_url }}" class="bag-thumb">
+            {% if product.image %}<img src="{{ product.image.url }}" alt="">{% else %}<span class="product-placeholder tone-{{ product.label_tone }}"><span class="ph-mark">R</span></span>{% endif %}
+          </a>
+          <div class="bag-info">
+            <a href="{{ product.get_absolute_url }}" class="bag-name">{{ product.full_name }}</a>
+            <p class="muted">{{ item.size }}{% if item.size %} · {% endif %}{{ item.price|naira }} each</p>
+            <div class="bag-actions">
+              <form method="post" action="{% url 'shop:cart_update' item.key %}" class="qty qty-sm" data-qty data-autosubmit>
+                {% csrf_token %}
+                <button type="button" aria-label="Decrease quantity" data-step="-1"><i class="fa-solid fa-minus"></i></button>
+                <input type="number" name="quantity" value="{{ item.quantity }}" min="0" max="50" aria-label="Quantity for {{ product.full_name }}">
+                <button type="button" aria-label="Increase quantity" data-step="1"><i class="fa-solid fa-plus"></i></button>
+                <noscript><button type="submit" class="btn btn-sm">Update</button></noscript>
+              </form>
+              <form method="post" action="{% url 'shop:cart_remove' item.key %}">
+                {% csrf_token %}
+                <button type="submit" class="linklike muted"><i class="fa-regular fa-trash-can"></i> Remove</button>
+              </form>
+            </div>
+          </div>
+          <p class="bag-total">{{ item.total|naira }}</p>
+        </div>
+        {% endwith %}
+        {% endfor %}
+      </div>
+
+      <aside class="summary">
+        <h2>Order summary</h2>
+        <dl>
+          <div><dt>Subtotal</dt><dd>{{ total|naira }}</dd></div>
+          <div><dt>Delivery</dt><dd class="muted">Confirmed on WhatsApp</dd></div>
+          <div class="summary-total"><dt>Total</dt><dd>{{ total|naira }}</dd></div>
+        </dl>
+        <a href="{% url 'shop:checkout' %}" class="btn btn-lg btn-block">Checkout <i class="fa-solid fa-arrow-right"></i></a>
+        <a href="{% url 'shop:product_list' %}" class="btn btn-ghost btn-block">Continue shopping</a>
+      </aside>
+    </div>
+    {% else %}
+    <div class="empty">
+      <i class="fa-solid fa-bag-shopping"></i>
+      <h2>Your bag is empty</h2>
+      <p>Find something made for your skin type.</p>
+      <a class="btn" href="{% url 'shop:product_list' %}">Start shopping</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

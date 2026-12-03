@@ -1,0 +1,51 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{% block title %}Dashboard{% endblock %} · {{ STORE.name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="dash">
+  {% with url_name=request.resolver_match.url_name %}
+  <aside class="dash-side" id="dashSide">
+    <a href="{% url 'dashboard:index' %}" class="dash-brand">{% include "partials/_logo.html" %}</a>
+    <p class="dash-label">Manage</p>
+    <nav class="dash-nav">
+      <a href="{% url 'dashboard:index' %}" class="{% if url_name == 'index' %}is-active{% endif %}"><i class="fa-solid fa-chart-simple"></i> Overview</a>
+      <a href="{% url 'dashboard:product_list' %}" class="{% if 'product' in url_name and url_name != 'product_create' %}is-active{% endif %}"><i class="fa-solid fa-box-open"></i> Products</a>
+      <a href="{% url 'dashboard:product_create' %}" class="{% if url_name == 'product_create' %}is-active{% endif %}"><i class="fa-solid fa-circle-plus"></i> Add product</a>
+      <a href="{% url 'dashboard:category_list' %}" class="{% if 'category' in url_name %}is-active{% endif %}"><i class="fa-solid fa-layer-group"></i> Categories</a>
+      <a href="{% url 'dashboard:order_list' %}" class="{% if 'order' in url_name %}is-active{% endif %}"><i class="fa-solid fa-receipt"></i> Orders{% if pending_orders %}<b class="nav-count" title="{{ pending_orders }} pending">{{ pending_orders }}</b>{% endif %}</a>
+      <a href="{% url 'dashboard:user_list' %}" class="{% if 'user' in url_name %}is-active{% endif %}"><i class="fa-solid fa-users"></i> Customers &amp; staff</a>
+    </nav>
+    <p class="dash-label">Store</p>
+    <nav class="dash-nav">
+      <a href="{% url 'shop:home' %}" target="_blank" rel="noopener"><i class="fa-solid fa-store"></i> View website</a>
+      <a href="{% url 'accounts:password_change' %}"><i class="fa-solid fa-key"></i> Change my password</a>
+      {% if user.is_superuser %}<a href="{% url 'admin:index' %}"><i class="fa-solid fa-screwdriver-wrench"></i> Advanced admin</a>{% endif %}
+      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit" class="linklike"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log out</button></form>
+    </nav>
+  </aside>
+  {% endwith %}
+  <div class="nav-backdrop" data-dash-close></div>
+
+  <div class="dash-main">
+    <header class="dash-top">
+      <button class="icon-btn dash-toggle" type="button" aria-label="Open menu" data-dash-open><i class="fa-solid fa-bars"></i></button>
+      <h1>{% block heading %}Dashboard{% endblock %}</h1>
+      <div class="dash-top-actions">{% block actions %}{% endblock %}</div>
+    </header>
+    {% include "partials/_messages.html" %}
+    <div class="dash-content">
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+  <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

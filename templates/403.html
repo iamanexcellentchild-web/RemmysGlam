@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}No access · {{ STORE.name }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container empty">
+    <i class="fa-solid fa-lock"></i>
+    <h1>This area is for store staff</h1>
+    <p>You’re logged in, but your account doesn’t have access to the dashboard.</p>
+    <a class="btn" href="{% url 'shop:home' %}">Back to the shop</a>
+  </div>
+</section>
+{% endblock %}

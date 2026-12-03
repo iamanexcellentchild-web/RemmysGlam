@@ -1,0 +1,55 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Customers &amp; staff{% endblock %}
+{% block heading %}Customers &amp; staff <span class="count">{{ total }}</span>{% endblock %}
+
+{% block content %}
+<form method="get" class="dash-filters" data-autosubmit>
+  <div class="search-input"><i class="fa-solid fa-magnifying-glass"></i><input type="search" name="q" value="{{ q }}" placeholder="Name, username or email…" aria-label="Search accounts"></div>
+  <select name="role" aria-label="Show">
+    <option value="">Everyone</option>
+    <option value="customers" {% if role == 'customers' %}selected{% endif %}>Customers</option>
+    <option value="staff" {% if role == 'staff' %}selected{% endif %}>Staff</option>
+    <option value="disabled" {% if role == 'disabled' %}selected{% endif %}>Login disabled</option>
+  </select>
+  <noscript><button class="btn btn-sm" type="submit">Filter</button></noscript>
+</form>
+
+{% if page_obj.object_list %}
+<div class="panel">
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Account</th><th>Email</th><th>Orders</th><th>Joined</th><th>Access</th></tr></thead>
+      <tbody>
+        {% for u in page_obj %}
+        <tr>
+          <td><a href="{% url 'dashboard:user_detail' u.pk %}"><strong>{{ u.get_full_name|default:u.username }}</strong></a><br><small class="muted">@{{ u.username }}</small></td>
+          <td>{{ u.email|default:"—" }}</td>
+          <td>{{ u.order_count }}</td>
+          <td>{{ u.date_joined|date:"j M Y" }}</td>
+          <td>
+            {% if u.is_superuser %}<span class="status status-confirmed">Owner</span>
+            {% elif u.is_staff %}<span class="status status-shipped">Staff</span>
+            {% else %}<span class="status status-delivered">Customer</span>{% endif %}
+            {% if not u.is_active %}<span class="status status-cancelled">Disabled</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% if page_obj.has_other_pages %}
+<nav class="pagination" aria-label="Pages">
+  {% if page_obj.has_previous %}<a href="{% querystring page=page_obj.previous_page_number %}"><i class="fa-solid fa-chevron-left"></i></a>{% endif %}
+  <span class="is-active">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a href="{% querystring page=page_obj.next_page_number %}"><i class="fa-solid fa-chevron-right"></i></a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="empty">
+  <i class="fa-solid fa-users"></i>
+  <h2>No accounts found</h2>
+  <p>Customers appear here when they create an account on the website.</p>
+</div>
+{% endif %}
+{% endblock %}

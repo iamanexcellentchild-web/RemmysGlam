@@ -1,0 +1,61 @@
+{% extends "dashboard/base.html" %}
+{% load shop_extras %}
+{% block title %}Overview{% endblock %}
+{% block heading %}Overview{% endblock %}
+{% block actions %}<a href="{% url 'dashboard:product_create' %}" class="btn btn-sm"><i class="fa-solid fa-plus"></i> Add product</a>{% endblock %}
+
+{% block content %}
+<p class="dash-greet">Welcome back, {{ user.first_name|default:user.username }}. Here’s how the store is doing.</p>
+
+<div class="stat-grid">
+  <a class="stat" href="{% url 'dashboard:order_list' %}?status=pending"><span class="stat-icon"><i class="fa-solid fa-hourglass-half"></i></span><span class="stat-label">Pending orders</span><strong>{{ stats.pending }}</strong></a>
+  <a class="stat" href="{% url 'dashboard:order_list' %}"><span class="stat-icon"><i class="fa-solid fa-sack-dollar"></i></span><span class="stat-label">Confirmed sales</span><strong>{{ stats.revenue|naira }}</strong></a>
+  <a class="stat" href="{% url 'dashboard:product_list' %}"><span class="stat-icon"><i class="fa-solid fa-box-open"></i></span><span class="stat-label">Products</span><strong>{{ stats.products }}</strong></a>
+  <a class="stat" href="{% url 'dashboard:product_list' %}?stock=out"><span class="stat-icon warn"><i class="fa-solid fa-triangle-exclamation"></i></span><span class="stat-label">Sold out</span><strong>{{ stats.out_of_stock }}</strong></a>
+</div>
+
+<div class="dash-cols">
+  <section class="panel">
+    <div class="panel-head"><h2>Recent orders</h2><a class="text-link" href="{% url 'dashboard:order_list' %}">All orders</a></div>
+    {% if recent_orders %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for o in recent_orders %}
+          <tr>
+            <td><a href="{% url 'dashboard:order_detail' o.pk %}"><strong>{{ o.reference }}</strong></a><br><small class="muted">{{ o.created_at|date:"j M, g:i a" }}</small></td>
+            <td>{{ o.full_name }}<br><small class="muted">{{ o.phone }}</small></td>
+            <td>{{ o.total|naira }}</td>
+            <td><span class="status status-{{ o.status }}">{{ o.get_status_display }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="muted panel-empty">No orders yet. They’ll appear here as soon as customers check out.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Needs attention</h2>{% if stats.no_price %}<span class="muted small">{{ stats.no_price }} without a price</span>{% endif %}</div>
+    {% if attention %}
+    <ul class="attention-list">
+      {% for p in attention %}
+      <li>
+        <span>{{ p.full_name }} <small class="muted">{{ p.size }}</small></span>
+        <span class="attn-tags">
+          {% if not p.in_stock %}<span class="status status-cancelled">Sold out</span>{% endif %}
+          {% if not p.has_price %}<span class="status status-pending">No price</span>{% endif %}
+          <a href="{% url 'dashboard:product_update' p.pk %}" class="icon-btn icon-btn-sm" aria-label="Edit {{ p.full_name }}"><i class="fa-solid fa-pen"></i></a>
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted panel-empty">All products are priced and in stock. 🎉</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

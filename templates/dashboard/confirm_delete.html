@@ -1,0 +1,16 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Delete {{ kind }}{% endblock %}
+{% block heading %}Delete {{ kind }}{% endblock %}
+
+{% block content %}
+<div class="panel confirm-panel">
+  <span class="confirm-icon"><i class="fa-regular fa-trash-can"></i></span>
+  <h2>Delete “{{ object_name }}”?</h2>
+  <p class="muted">This can’t be undone.{% if detail %} {{ detail }}{% endif %}</p>
+  <form method="post" class="confirm-actions">
+    {% csrf_token %}
+    <a href="{{ cancel_href }}" class="btn btn-ghost">Cancel</a>
+    <button type="submit" class="btn btn-danger">Yes, delete</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Categories{% endblock %}
+{% block heading %}Categories{% endblock %}
+{% block actions %}<a href="{% url 'dashboard:category_create' %}" class="btn btn-sm"><i class="fa-solid fa-plus"></i> Add category</a>{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Category</th><th>Products</th><th>Order</th><th class="ta-r">Actions</th></tr></thead>
+      <tbody>
+        {% for c in categories %}
+        <tr>
+          <td><span class="cat-cell"><span class="cat-icon sm"><i class="fa-solid {{ c.icon|default:'fa-leaf' }}"></i></span><strong>{{ c.name }}</strong></span></td>
+          <td><a href="{% url 'dashboard:product_list' %}?category={{ c.slug }}">{{ c.product_count }}</a></td>
+          <td>{{ c.order }}</td>
+          <td class="ta-r nowrap">
+            <a href="{% url 'dashboard:category_update' c.pk %}" class="icon-btn icon-btn-sm" aria-label="Edit"><i class="fa-solid fa-pen"></i></a>
+            <a href="{% url 'dashboard:category_delete' c.pk %}" class="icon-btn icon-btn-sm danger" aria-label="Delete"><i class="fa-regular fa-trash-can"></i></a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="muted">No categories yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

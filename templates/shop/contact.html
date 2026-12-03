@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load shop_extras %}
+{% block title %}Contact · {{ STORE.name }}{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-lg">
+  <div class="container narrow center">
+    <p class="eyebrow">Contact</p>
+    <h1>We’d love to hear from you.</h1>
+    <p class="lead">Questions about your skin, an order or wholesale? WhatsApp is the fastest way to reach us.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container contact-grid">
+    <a class="contact-card contact-wa" href="{% whatsapp_url "Hello Remmy's Glam!" %}" target="_blank" rel="noopener">
+      <i class="fa-brands fa-whatsapp"></i>
+      <h2>WhatsApp</h2>
+      <p>{{ STORE.phone_display }}</p>
+      <span class="text-link">Start a chat <i class="fa-solid fa-arrow-right"></i></span>
+    </a>
+    <a class="contact-card" href="mailto:{{ STORE.email }}">
+      <i class="fa-regular fa-envelope"></i>
+      <h2>Email</h2>
+      <p>{{ STORE.email }}</p>
+      <span class="text-link">Send an email <i class="fa-solid fa-arrow-right"></i></span>
+    </a>
+    <div class="contact-card">
+      <i class="fa-solid fa-shield-halved"></i>
+      <h2>Business</h2>
+      <p>{{ STORE.full_name }}<br>Reg. No. {{ STORE.reg_no }}<br>{{ STORE.location }}</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "dashboard/base.html" %}
+{% load shop_extras %}
+{% block title %}Orders{% endblock %}
+{% block heading %}Orders{% endblock %}
+
+{% block content %}
+<form method="get" class="dash-filters" data-autosubmit>
+  <div class="search-input"><i class="fa-solid fa-magnifying-glass"></i><input type="search" name="q" value="{{ q }}" placeholder="Reference, name or phone…" aria-label="Search orders"></div>
+  <select name="status" aria-label="Status">
+    <option value="">All statuses</option>
+    {% for key, label in statuses %}<option value="{{ key }}" {% if status == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <noscript><button class="btn btn-sm" type="submit">Filter</button></noscript>
+</form>
+
+{% if page_obj.object_list %}
+<div class="panel">
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for o in page_obj %}
+        <tr>
+          <td><a href="{% url 'dashboard:order_detail' o.pk %}"><strong>{{ o.reference }}</strong></a><br><small class="muted">{{ o.created_at|date:"j M Y, g:i a" }}</small></td>
+          <td>{{ o.full_name }}<br><small class="muted">{{ o.phone }}</small></td>
+          <td>{{ o.n_items|default:0 }}</td>
+          <td>{{ o.total|naira }}</td>
+          <td><span class="status status-{{ o.status }}">{{ o.get_status_display }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% if page_obj.has_other_pages %}
+<nav class="pagination" aria-label="Pages">
+  {% if page_obj.has_previous %}<a href="{% querystring page=page_obj.previous_page_number %}"><i class="fa-solid fa-chevron-left"></i></a>{% endif %}
+  <span class="is-active">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a href="{% querystring page=page_obj.next_page_number %}"><i class="fa-solid fa-chevron-right"></i></a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="empty">
+  <i class="fa-solid fa-receipt"></i>
+  <h2>No orders here</h2>
+  <p>Orders placed on the website will show up in this list.</p>
+</div>
+{% endif %}
+{% endblock %}

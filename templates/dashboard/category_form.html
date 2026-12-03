@@ -1,0 +1,17 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block heading %}{{ title }}{% endblock %}
+{% block actions %}<a href="{% url 'dashboard:category_list' %}" class="btn btn-sm btn-ghost"><i class="fa-solid fa-arrow-left"></i> Back</a>{% endblock %}
+
+{% block content %}
+<form method="post" class="panel narrow-panel" novalidate>
+  {% csrf_token %}
+  {% include "partials/_field.html" with field=form.name %}
+  {% include "partials/_field.html" with field=form.description %}
+  <div class="form-grid">
+    {% include "partials/_field.html" with field=form.icon %}
+    {% include "partials/_field.html" with field=form.order %}
+  </div>
+  <button type="submit" class="btn"><i class="fa-solid fa-check"></i> Save category</button>
+</form>
+{% endblock %}

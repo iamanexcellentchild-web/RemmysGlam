@@ -1,0 +1,9 @@
+{% extends "errors/standalone.html" %}
+{% block title %}Page expired{% endblock %}
+{% block code %}<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{% endblock %}
+{% block heading %}This page has expired{% endblock %}
+{% block message %}For your security, forms expire after a while or when you log in or out in another tab. Go back, refresh the page, and submit it again.{% endblock %}
+{% block actions %}
+  <a class="btn" href="javascript:history.back()">Go back</a>
+  <a class="btn btn-ghost" href="/">Back to the shop</a>
+{% endblock %}

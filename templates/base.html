@@ -1,0 +1,165 @@
+{% load static shop_extras %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ STORE.full_name }} — {{ STORE.tagline }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Remmy's Glam Cosmetics: face serums, moisturizers, toners, face washes and body care, made for oily, dry, combination and normal skin. Order online or on WhatsApp.{% endblock %}">
+  <meta name="theme-color" content="#1d5a32">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}{% if user.is_staff %} is-staff{% endif %}">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  {% if user.is_staff %}
+  {# Only staff see this bar. Customers never get any of these links. #}
+  <div class="admin-bar" role="region" aria-label="Store admin">
+    <div class="container admin-bar-inner">
+      <span class="admin-bar-badge"><i class="fa-solid fa-user-shield"></i> Admin</span>
+      <nav class="admin-bar-links" aria-label="Admin shortcuts">
+        <a href="{% url 'dashboard:index' %}"><i class="fa-solid fa-gauge"></i><span>Dashboard</span></a>
+        <a href="{% url 'dashboard:product_create' %}"><i class="fa-solid fa-plus"></i><span>Add product</span></a>
+        <a href="{% url 'dashboard:product_list' %}"><i class="fa-solid fa-box-open"></i><span>Products</span></a>
+        <a href="{% url 'dashboard:category_list' %}"><i class="fa-solid fa-layer-group"></i><span>Categories</span></a>
+        <a href="{% url 'dashboard:order_list' %}?status=pending"><i class="fa-solid fa-receipt"></i><span>Orders</span>{% if pending_orders %}<b class="admin-bar-count" title="{{ pending_orders }} pending">{{ pending_orders }}</b>{% endif %}</a>
+      </nav>
+      <div class="admin-bar-page">{% block admin_actions %}{% endblock %}</div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="announce" data-announce>
+    <div class="container announce-inner">
+      <p><i class="fa-brands fa-whatsapp"></i> Order online or <a href="{% whatsapp_url "Hello Remmy's Glam! I would like to place an order." %}" target="_blank" rel="noopener">chat with us on WhatsApp</a></p>
+      <button type="button" class="announce-close" aria-label="Close announcement" data-announce-close>&times;</button>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <button class="icon-btn nav-toggle" type="button" aria-label="Open menu" aria-controls="mainNav" aria-expanded="false" data-nav-open><i class="fa-solid fa-bars-staggered"></i></button>
+
+      <a href="{% url 'shop:home' %}" class="brand" aria-label="{{ STORE.name }} home">{% include "partials/_logo.html" %}</a>
+
+      {% with url_name=request.resolver_match.url_name %}
+      <nav class="main-nav" id="mainNav" aria-label="Main">
+        <div class="drawer-head">
+          {% include "partials/_logo.html" %}
+          <button class="icon-btn" type="button" aria-label="Close menu" data-nav-close><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <a href="{% url 'shop:home' %}" class="{% if url_name == 'home' %}is-active{% endif %}">Home</a>
+        <a href="{% url 'shop:product_list' %}" class="{% if url_name == 'product_list' or url_name == 'product_detail' %}is-active{% endif %}">Shop</a>
+        <a href="{% url 'shop:about' %}" class="{% if url_name == 'about' %}is-active{% endif %}">Our story</a>
+        <a href="{% url 'shop:contact' %}" class="{% if url_name == 'contact' %}is-active{% endif %}">Contact</a>
+
+        <div class="drawer-section">
+          <p class="drawer-label">Categories</p>
+          {% for cat in nav_categories %}
+            <a href="{{ cat.get_absolute_url }}" class="drawer-link"><i class="fa-solid {{ cat.icon|default:'fa-leaf' }}"></i> {{ cat.name }}</a>
+          {% endfor %}
+        </div>
+        <div class="drawer-section drawer-account">
+          {% if user.is_authenticated %}
+            {% if user.is_staff %}<a href="{% url 'dashboard:index' %}" class="drawer-link"><i class="fa-solid fa-gauge"></i> Store dashboard</a>{% endif %}
+            <a href="{% url 'accounts:profile' %}" class="drawer-link"><i class="fa-regular fa-user"></i> My account</a>
+            <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit" class="drawer-link linklike"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log out</button></form>
+          {% else %}
+            <a href="{% url 'accounts:login' %}" class="drawer-link"><i class="fa-regular fa-user"></i> Log in</a>
+            <a href="{% url 'accounts:signup' %}" class="drawer-link"><i class="fa-solid fa-user-plus"></i> Create account</a>
+          {% endif %}
+        </div>
+      </nav>
+      {% endwith %}
+      <div class="nav-backdrop" data-nav-close></div>
+
+      <div class="header-actions">
+        <button class="icon-btn" type="button" aria-label="Search" aria-controls="searchPanel" aria-expanded="false" data-search-toggle><i class="fa-solid fa-magnifying-glass"></i></button>
+        {% if user.is_authenticated %}
+          <a class="icon-btn hide-sm" href="{% url 'accounts:profile' %}" aria-label="My account" title="My account"><i class="fa-regular fa-user"></i></a>
+        {% else %}
+          <a class="icon-btn hide-sm" href="{% url 'accounts:login' %}" aria-label="Log in" title="Log in"><i class="fa-regular fa-user"></i></a>
+        {% endif %}
+        <a class="icon-btn bag-btn" href="{% url 'shop:cart_detail' %}" aria-label="Bag, {{ cart_count }} item{{ cart_count|pluralize }}">
+          <i class="fa-solid fa-bag-shopping"></i>{% if cart_count %}<span class="bag-count">{{ cart_count }}</span>{% endif %}
+        </a>
+      </div>
+    </div>
+
+    <div class="search-panel" id="searchPanel" hidden>
+      <form class="container search-form" action="{% url 'shop:product_list' %}" method="get" role="search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="search" name="q" placeholder="Search serums, toners, scrubs…" aria-label="Search products" value="{{ q|default:'' }}">
+        <button type="submit" class="btn btn-sm">Search</button>
+      </form>
+    </div>
+
+    <nav class="cat-strip" aria-label="Categories">
+      <div class="container cat-strip-inner">
+        <a href="{% url 'shop:product_list' %}" class="{% if request.resolver_match.url_name == 'product_list' and not active_category %}is-active{% endif %}">All products</a>
+        {% for cat in nav_categories %}
+          <a href="{{ cat.get_absolute_url }}" class="{% if active_category and active_category.pk == cat.pk %}is-active{% endif %}">{{ cat.name }}</a>
+        {% endfor %}
+      </div>
+    </nav>
+  </header>
+
+  {% include "partials/_messages.html" %}
+
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        {% include "partials/_logo.html" %}
+        <p>{{ STORE.tagline }}. Face and body care for oily, dry, combination and normal skin.</p>
+        <p class="reg-badge"><i class="fa-solid fa-shield-halved"></i> Registered business · Reg. No. {{ STORE.reg_no }}</p>
+      </div>
+      <div>
+        <h4>Shop</h4>
+        <ul>
+          {% for cat in nav_categories|slice:":6" %}<li><a href="{{ cat.get_absolute_url }}">{{ cat.name }}</a></li>{% endfor %}
+          <li><a href="{% url 'shop:product_list' %}">All products</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Help</h4>
+        <ul>
+          <li><a href="{% url 'shop:about' %}">Our story</a></li>
+          <li><a href="{% url 'shop:contact' %}">Contact us</a></li>
+          <li><a href="{% url 'shop:cart_detail' %}">Your bag</a></li>
+          {% if user.is_authenticated %}<li><a href="{% url 'accounts:profile' %}">My orders</a></li>{% else %}<li><a href="{% url 'accounts:login' %}">Log in</a></li>{% endif %}
+        </ul>
+      </div>
+      <div>
+        <h4>Get in touch</h4>
+        <ul class="footer-contact">
+          <li><a href="{% whatsapp_url %}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> {{ STORE.phone_display }}</a></li>
+          <li><a href="mailto:{{ STORE.email }}"><i class="fa-regular fa-envelope"></i> {{ STORE.email }}</a></li>
+        </ul>
+        <div class="socials">
+          {% if STORE.instagram %}<a href="{{ STORE.instagram }}" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>{% endif %}
+          {% if STORE.tiktok %}<a href="{{ STORE.tiktok }}" target="_blank" rel="noopener" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>{% endif %}
+          {% if STORE.facebook %}<a href="{{ STORE.facebook }}" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>{% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>&copy; {% now "Y" %} {{ STORE.full_name }}. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <a class="wa-float" href="{% whatsapp_url "Hello Remmy's Glam! I have a question." %}" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
+    <i class="fa-brands fa-whatsapp"></i><span>Chat with us</span>
+  </a>
+
+  <script src="{% static 'js/main.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load shop_extras %}
+{% block title %}Checkout · {{ STORE.name }}{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{% url 'shop:cart_detail' %}">Bag</a><span>/</span><span>Checkout</span></nav>
+    <h1>Checkout</h1>
+    {% if not user.is_authenticated %}<p class="lead">Have an account? <a href="{% url 'accounts:login' %}?next={% url 'shop:checkout' %}">Log in</a> to track your orders — or continue as a guest.</p>{% endif %}
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="container checkout-grid">
+    <form method="post" class="card form-card" novalidate>
+      {% csrf_token %}
+      <h2>Delivery details</h2>
+      {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="form-grid">
+        {% include "partials/_field.html" with field=form.full_name %}
+        {% include "partials/_field.html" with field=form.phone %}
+        {% include "partials/_field.html" with field=form.email wide=True %}
+        {% include "partials/_field.html" with field=form.address wide=True %}
+        {% include "partials/_field.html" with field=form.city %}
+        {% include "partials/_field.html" with field=form.state %}
+        {% include "partials/_field.html" with field=form.note wide=True %}
+      </div>
+      <div class="notice"><i class="fa-solid fa-circle-info"></i><p>After you place your order we’ll show you a button to send it to us on WhatsApp. We’ll confirm the delivery fee and payment details there.</p></div>
+      <button type="submit" class="btn btn-lg btn-block">Place order · {{ total|naira }}</button>
+    </form>
+
+    <aside class="summary">
+      <h2>Your order</h2>
+      <ul class="summary-items">
+        {% for item in items %}
+        <li>
+          <span class="summary-thumb">{% if item.product.image %}<img src="{{ item.product.image.url }}" alt="">{% else %}<span class="product-placeholder tone-{{ item.product.label_tone }}"><span class="ph-mark">R</span></span>{% endif %}<b>{{ item.quantity }}</b></span>
+          <span class="summary-name">{{ item.product.full_name }}<small>{{ item.size }}</small></span>
+          <span>{{ item.total|naira }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      <dl>
+        <div><dt>Subtotal</dt><dd>{{ total|naira }}</dd></div>
+        <div><dt>Delivery</dt><dd class="muted">Confirmed on WhatsApp</dd></div>
+        <div class="summary-total"><dt>Total</dt><dd>{{ total|naira }}</dd></div>
+      </dl>
+    </aside>
+  </div>
+</section>
+{% endblock %}
