@@ -50,6 +50,27 @@ def _categories_with_products():
     )
 
 
+def landing(request):
+    """Front page: a full-screen video, then "What should you get?" for each skin type.
+
+    Each skin type gets one pick per category (serum, moisturizer, toner, face wash...),
+    preferring in-stock bestsellers, so the owner's catalogue changes show up here by themselves.
+    """
+    keys = [card["key"] for card in SKIN_TYPE_CARDS]
+    products = (
+        Product.objects.filter(skin_type__in=keys).select_related("category")
+        .order_by("category__order", "category__name", "-in_stock", "-is_bestseller", "-is_featured", "name")
+    )
+    picks = {key: [] for key in keys}
+    seen = set()
+    for product in products:
+        if (product.skin_type, product.category_id) not in seen and len(picks[product.skin_type]) < 4:
+            seen.add((product.skin_type, product.category_id))
+            picks[product.skin_type].append(product)
+    routines = [{**card, "products": picks[card["key"]]} for card in SKIN_TYPE_CARDS]
+    return render(request, "shop/landing.html", {"routines": routines})
+
+
 def home(request):
     products = Product.objects.select_related("category")
     new_arrivals = list(products.filter(is_new=True)[:4]) or list(products.order_by("-created_at")[:4])

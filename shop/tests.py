@@ -141,6 +141,7 @@ class StorefrontTests(TestCase):
     def test_public_pages_render(self):
         serum = self.data["serum"]
         for url in [
+            reverse("shop:landing"),
             reverse("shop:home"),
             reverse("shop:product_list"),
             reverse("shop:product_list") + "?skin=oily&sort=price_asc&q=serum",
@@ -181,6 +182,34 @@ class StorefrontTests(TestCase):
         self.client.post(reverse("shop:checkout"), CHECKOUT_DATA)
         order = Order.objects.get()
         self.assertEqual(Client().get(reverse("shop:order_success", args=[order.reference])).status_code, 404)
+
+
+@test_settings
+class LandingPageTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.data = make_catalogue()
+        serums = cls.data["category"]
+        cls.backup_serum = Product.objects.create(category=serums, name="Face Serum", skin_type="oily", price=9000)
+        cls.toner = Product.objects.create(
+            category=Category.objects.create(name="Toners", order=2), name="Face Toner", skin_type="oily", price=7000,
+        )
+        Product.objects.filter(pk=cls.data["serum"].pk).update(is_bestseller=True)
+
+    def test_front_page_is_the_landing_page_and_the_shop_is_one_click_in(self):
+        response = self.client.get("/")
+        self.assertTemplateUsed(response, "shop/landing.html")
+        self.assertContains(response, "data-landing-video")
+        self.assertContains(response, "video/landing-360.mp4")
+        self.assertContains(response, f'href="{reverse("shop:home")}"')
+        self.assertTemplateUsed(self.client.get(reverse("shop:home")), "shop/home.html")
+
+    def test_what_to_get_suggests_one_product_per_category_for_each_skin_type(self):
+        response = self.client.get(reverse("shop:landing"))
+        oily = next(r for r in response.context["routines"] if r["key"] == "oily")
+        self.assertEqual(oily["products"], [self.data["serum"], self.toner])  # bestseller wins its category
+        self.assertContains(response, f'{reverse("shop:product_list")}?skin=oily')
+        self.assertContains(response, "What should you get?")
 
 
 @test_settings

@@ -208,7 +208,7 @@ AUTHENTICATION_BACKENDS = ["accounts.backends.EmailOrUsernameBackend"]
 
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "shop:home"
-LOGOUT_REDIRECT_URL = "shop:home"
+LOGOUT_REDIRECT_URL = "accounts:login"
 
 # Slow down password guessing: after this many wrong passwords for the same
 # username/email, that login is paused for LOGIN_LOCKOUT_SECONDS.

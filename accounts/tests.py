@@ -75,6 +75,21 @@ class LoginTests(TestCase):
 
 
 @test_settings
+class LogoutTests(TestCase):
+    def test_logging_out_lands_on_the_login_page(self):
+        self.client.force_login(User.objects.create_user("ada", "ada@example.com", PASSWORD))
+        response = self.client.post(reverse("accounts:logout"), follow=True)
+        self.assertRedirects(response, reverse("accounts:login"))
+        self.assertContains(response, "logged out")
+        self.assertIsNone(logged_in_user_id(self.client))
+
+    def test_staff_also_land_on_the_login_page(self):
+        self.client.force_login(User.objects.create_user("boss", "boss@example.com", PASSWORD, is_staff=True))
+        response = self.client.post(reverse("accounts:logout"))
+        self.assertRedirects(response, reverse("accounts:login"))
+
+
+@test_settings
 class PasswordResetTests(TestCase):
     @classmethod
     def setUpTestData(cls):

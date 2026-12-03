@@ -165,4 +165,31 @@
       setTimeout(() => { btn.innerHTML = label; }, 2000);
     });
   });
+
+  // Landing page background video. Without JS (or for visitors who asked for reduced
+  // motion or data saving) the still poster image shows instead.
+  const video = $("[data-landing-video]");
+  if (video) {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const saveData = navigator.connection && navigator.connection.saveData;
+    if (!reduceMotion && !saveData) {
+      $$("source[data-src]", video).forEach((source) => { source.src = source.dataset.src; });
+      video.load();
+      const playing = video.play();
+      if (playing) playing.catch(() => {}); // autoplay refused: the poster stays
+
+      const toggle = $("[data-video-toggle]");
+      if (toggle) {
+        const sync = () => {
+          toggle.innerHTML = video.paused ? '<i class="fa-solid fa-play"></i>' : '<i class="fa-solid fa-pause"></i>';
+          toggle.setAttribute("aria-label", video.paused ? "Play background video" : "Pause background video");
+        };
+        video.addEventListener("play", sync);
+        video.addEventListener("pause", sync);
+        toggle.addEventListener("click", () => { if (video.paused) video.play(); else video.pause(); });
+        toggle.hidden = false;
+        sync();
+      }
+    }
+  }
 })();

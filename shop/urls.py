@@ -5,7 +5,8 @@ from . import views
 app_name = "shop"
 
 urlpatterns = [
-    path("", views.home, name="home"),
+    path("", views.landing, name="landing"),  # full-screen front page
+    path("home/", views.home, name="home"),   # the shop's own home page
     path("shop/", views.product_list, name="product_list"),
     path("product/<slug:slug>/", views.product_detail, name="product_detail"),
     path("bag/", views.cart_detail, name="cart_detail"),

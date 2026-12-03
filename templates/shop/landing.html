@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% load static shop_extras %}
+
+{% block title %}{{ STORE.full_name }} — Skincare made for your skin type{% endblock %}
+{% block body_class %}page-landing{% endblock %}
+{% block extra_head %}<link rel="preload" as="image" href="{% static 'video/landing-poster.jpg' %}">{% endblock %}
+
+{# The landing page draws its own see-through header on top of the video. #}
+{% block site_header %}{% endblock %}
+
+{% block content %}
+<section class="landing-hero">
+  {# Sources use data-src: main.js loads the video unless the visitor has asked for #}
+  {# reduced motion or data saving. Phones get the small file, larger screens the 720p one. #}
+  {# To change the video, replace the files in static/video/ (keep the same names). #}
+  <video class="landing-video" muted loop playsinline preload="none" aria-hidden="true"
+         poster="{% static 'video/landing-poster.jpg' %}" data-landing-video>
+    <source data-src="{% static 'video/landing-720.mp4' %}" type="video/mp4" media="(min-width: 768px)">
+    <source data-src="{% static 'video/landing-360.mp4' %}" type="video/mp4">
+  </video>
+  <div class="landing-shade" aria-hidden="true"></div>
+
+  <header class="landing-nav">
+    <div class="container landing-nav-inner">
+      <a href="{% url 'shop:landing' %}" class="brand" aria-label="{{ STORE.name }}">{% include "partials/_logo.html" %}</a>
+      <nav class="landing-links" aria-label="Main">
+        <a href="{% url 'shop:home' %}">Shop</a>
+        <a href="{% url 'shop:about' %}" class="hide-sm">Our story</a>
+        {% if user.is_authenticated %}
+          <a class="landing-icon" href="{% url 'accounts:profile' %}" aria-label="My account" title="My account"><i class="fa-regular fa-user"></i></a>
+        {% else %}
+          <a class="landing-icon" href="{% url 'accounts:login' %}" aria-label="Log in" title="Log in"><i class="fa-regular fa-user"></i></a>
+        {% endif %}
+        <a class="landing-icon" href="{% url 'shop:cart_detail' %}" aria-label="Bag, {{ cart_count }} item{{ cart_count|pluralize }}" title="Bag">
+          <i class="fa-solid fa-bag-shopping"></i>{% if cart_count %}<span class="bag-count">{{ cart_count }}</span>{% endif %}
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container landing-copy">
+    <p class="eyebrow"><span class="dot"></span> {{ STORE.full_name }}</p>
+    <h1>Less shine.<br><em>More glow.</em></h1>
+    <p class="lead">Face and body care made separately for oily, dry and combination skin. Tell us your skin type and we’ll show you exactly what to get.</p>
+    <div class="landing-actions">
+      <a href="#what-to-get" class="btn btn-lg btn-light">What should I get?</a>
+      <a href="{% url 'shop:home' %}" class="btn btn-lg btn-outline-light">Enter the shop <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+  </div>
+
+  <button type="button" class="landing-video-toggle" data-video-toggle hidden aria-label="Pause background video">
+    <i class="fa-solid fa-pause"></i>
+  </button>
+  <a href="#what-to-get" class="landing-scroll" aria-label="See what to get for your skin type"><i class="fa-solid fa-chevron-down"></i></a>
+</section>
+
+<section class="section landing-picks" id="what-to-get">
+  <div class="container">
+    <div class="section-head center">
+      <p class="eyebrow"><span class="dot"></span> What should you get?</p>
+      <h2>Pick your skin type</h2>
+      <p class="lead">Each routine is made for one skin type. Start with these, or see everything made for yours.</p>
+    </div>
+
+    <div class="routine-grid">
+      {% for routine in routines %}
+      <article class="routine-card tone-{{ routine.tone }}">
+        <h3>{{ routine.title }}</h3>
+        <p class="routine-signs">{{ routine.text }}</p>
+        {% if routine.products %}
+        <ul class="routine-list">
+          {% for product in routine.products %}
+          <li>
+            <a href="{{ product.get_absolute_url }}">
+              {% if product.image %}
+                <img src="{{ product.image.url }}" alt="" width="52" height="52" loading="lazy">
+              {% else %}
+                <span class="routine-thumb" aria-hidden="true">R</span>
+              {% endif %}
+              <span class="routine-item">
+                <strong>{{ product.name }}</strong>
+                <small>{{ product.category.name }} · {% if product.has_price %}{{ product.price|naira }}{% else %}Price on request{% endif %}</small>
+              </span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+        <a class="btn btn-block" href="{% url 'shop:product_list' %}?skin={{ routine.key }}">Shop for {{ routine.title|lower }}</a>
+      </article>
+      {% endfor %}
+    </div>
+
+    <p class="landing-help">
+      Not sure which one you are?
+      <a href="{% whatsapp_url "Hello Remmy's Glam! Can you help me find my skin type?" %}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Ask us on WhatsApp</a>
+    </p>
+  </div>
+</section>
+{% endblock %}

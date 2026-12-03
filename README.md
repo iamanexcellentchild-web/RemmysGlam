@@ -8,12 +8,24 @@ size/price/stock options, categories, and orders.
 
 | Area | URL | Who |
 |---|---|---|
-| Home, shop, product pages, about, contact | `/`, `/shop/`, `/product/<slug>/`, `/about/`, `/contact/` | Everyone |
+| Landing page (full-screen video, "What should you get?" for each skin type) | `/` | Everyone |
+| Shop home, all products, product pages, about, contact | `/home/`, `/shop/`, `/product/<slug>/`, `/about/`, `/contact/` | Everyone |
 | Bag & checkout | `/bag/`, `/checkout/` | Everyone (guest checkout allowed) |
 | Sign up / log in / my orders | `/accounts/signup/`, `/accounts/login/`, `/accounts/profile/` | Customers |
 | Forgot password / change password | `/accounts/password/reset/`, `/accounts/password/change/` | Customers |
 | **Store dashboard** (products, photos, ingredients, options, categories, orders, customers & staff) | `/dashboard/` | Staff only |
 | Django's built-in admin (advanced) | `/django-admin/` | Superusers |
+
+**Landing page.** The front page (`/`) plays a muted, looping video behind the headline, then
+suggests a routine for each skin type: one product per category, preferring in-stock
+bestsellers, so it updates itself as the catalogue changes. Phones get a small (1.3 MB) video,
+larger screens a 720p one. Visitors who ask their device for reduced motion or data saving see
+a still image instead, and everyone gets a pause button. To use your own video, replace
+`static/video/landing-720.mp4` (about 1280×720), `landing-360.mp4` (about 640×360) and the still
+`landing-poster.jpg`, keeping the same names. Short (10–20 s), silent and without on-screen text
+works best. The current clip is a stand-in from Mixkit (free licence, commercial use allowed).
+
+Logging out always lands on the login page.
 
 **Checkout flow:** the customer fills in delivery details → an order is saved (visible in
 the dashboard) → they get a button that opens WhatsApp with the full order pre-written.

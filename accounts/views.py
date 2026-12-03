@@ -24,6 +24,15 @@ class LoginView(auth_views.LoginView):
         return super().get_default_redirect_url()
 
 
+class LogoutView(auth_views.LogoutView):
+    """Logging out lands on the login page (settings.LOGOUT_REDIRECT_URL) with a short note."""
+
+    def post(self, request, *args, **kwargs):
+        response = super().post(request, *args, **kwargs)
+        messages.success(request, "You’ve been logged out. See you soon!")
+        return response
+
+
 def signup(request):
     if request.user.is_authenticated:
         return redirect("shop:home")
